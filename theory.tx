@@ -1,0 +1,21 @@
+Incoming HTTP/WEBSOCKT Requests
+
+-> Uvicorn (ASGI Server)
+-> Python AsyncIO Event Loop
+-> aync def coroutines run on event Loop yield at await
+-> def offloaded to thread pool
+
+-> thread pool
+-> process pool
+
+
+=> For setting up a FastAPI project create a virtual env 
+
+python -m venv venv
+
+.\venv\Scripts\Activate
+
+pip install fastapi "uvicorn[standard]" pydantic-settings
+
+
+
