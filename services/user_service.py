@@ -1,3 +1,4 @@
+from core.security import hash_password
 from fastapi import HTTPException
 from schemas.user import UserCreate,UserUpdate,UserResponse
 from pymongo.errors import DuplicateKeyError
@@ -35,16 +36,24 @@ async def get_user_by_id(collection,user_id: str):
 
 
 #insert_one insert one document result.inserted_id gives generated mongo db document 
-async def create_user(collection,user:UserCreate):
+async def create_user(collection,user_data:UserCreate):
 
+    safe_data={
+        "name":user_data["name"],
+        "email":user_data["email"],
+        "age": user_data["age"],
+        "hashed_password": hash_password(
+            user_data["password"]
+        )
+    }
     try:
-        result=await collection.insert_one(user)
+        result=await collection.insert_one(safe_data)
 
     except DuplicateKeyError:
         return None
     
-    user["_id"]=result.inserted_id
-    return serialize_user(user)
+    safe_data["_id"]=result.inserted_id
+    return serialize_user(safe_data)
 
 
 

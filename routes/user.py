@@ -1,7 +1,6 @@
 from fastapi import APIRouter, HTTPException,Depends,Query
 from schemas.user import UserCreate,UserResponse,UserUpdate
 from services import user_service
-from dependencies import auth
 from core.database import get_users_collection
 
 router=APIRouter(
