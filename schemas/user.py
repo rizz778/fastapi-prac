@@ -4,8 +4,7 @@ class UserCreate(BaseModel):
     name:str | None = None
     email:EmailStr
     age:int =Field(ge=18, le=100)
-    password:str
-    isActive: bool = True
+    password:str =Field(min_length=8)
 
 class UserResponse(BaseModel):
     id: int
@@ -13,3 +12,8 @@ class UserResponse(BaseModel):
     email:EmailStr
     age:int
 
+class UserUpdate(BaseModel):
+
+    name:str|None=None
+    email: EmailStr|None=None
+    age: int| None=None
