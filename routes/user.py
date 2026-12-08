@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException,Depends
 from schemas.user import UserCreate,UserResponse,UserUpdate
 from services import user_service
+from dependencies import auth
+
 router=APIRouter(
     prefix="/users",
     tags=["Users"]
@@ -26,6 +28,8 @@ async def create_user(user:UserCreate):
 async def update_user(user_id:int,user:UserUpdate):
     return user_service.update_user(user_id,user)
 
+
+# lets understand dependency injection
 @router.delete("/{user_id}",status_code=204)
-async def delete_user(user_id:int):
+async def delete_user(user_id:int,user=Depends(auth.require_admin)):
     return user_service.delete_user(user_id)
