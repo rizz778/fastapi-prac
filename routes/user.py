@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException,Depends
+from fastapi import APIRouter, HTTPException,Depends,Query
 from schemas.user import UserCreate,UserResponse,UserUpdate
 from services import user_service
 from dependencies import auth
@@ -11,8 +11,10 @@ router=APIRouter(
 
 
 @router.get("/",response_model=[UserResponse])
-async def get_users(collection=Depends(get_users_collection)):
-    return user_service.get_all_users(collection)
+async def get_users(skip:int=Query(default=0,ge=0),
+limit:int=Query(default=20,ge=1,le=100),
+collection=Depends(get_users_collection)):
+    return user_service.get_all_users(collection,skip,limit)
 
 @router.get("/{user_id}",response_model=UserResponse)
 async def get_user(user_id:str,collection=Depends(get_users_collection)):

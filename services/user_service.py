@@ -13,8 +13,13 @@ def serialize_user(user):
     }
 
 # find() returns a cursor so we convert it to a list
-async def get_all_users(collection):
-    users=await collection.find().to_list(length=100)
+async def get_all_users(collection,skip:int,limit:int):
+    users=await (collection.find()
+    .sort("_id",1)
+    .skip(skip)
+    .limit(limit)
+    .to_list(length=limit)
+    )
     return [serialize_user(user) for user in users]
 
 # finds one document matching the filter
