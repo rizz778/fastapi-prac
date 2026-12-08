@@ -13,11 +13,11 @@ app=FastAPI(
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    await connect_to_mongodb()
+    await connect_to_mongodb(app)
 
     yield
 
-    await close_mongodb_connection()
+    await close_mongodb_connection(app)
 
 app=FastAPI(
     title="Practice API",

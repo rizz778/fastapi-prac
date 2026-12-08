@@ -1,25 +1,24 @@
 from pymongo import AsyncMongoClient
+from fastapi import Request
+import os
 
-client = None
-database=None
+# we have a database called user_management and a collection called users
 
-async def connect_to_mongodb():
-    global client,database
+async def connect_to_mongodb(app):
 
     client=AsyncMongoClient(
-        ""
+        os.getenv("MONGODB_URL")
     )
 
-    database=client["user_management"]
+    await client.admin.command("ping")
 
-    await database.command("ping")
-    print("connected to MongoDB")
+    app.state.mongo_client=client
+    app.state.users_collection=(
+        client["user_management"]["users"]
+    )
 
-async def close_mongodb_connection():
-    global client
+async def close_mongodb_connection(app):
+    await app.state.mongo_client.close()
 
-    if client:
-        await client.close()
-        print("MongoDB connection closed")
-
-        
+def get_users_collection(request:Request):
+    return request.app.state.users_collection
