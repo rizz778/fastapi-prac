@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from main import app
-
+# run using pytest -v
 client=TestClient(app) # create test client
 
 def test_read_users():
@@ -28,3 +28,10 @@ def test_create_user():
     assert data["email"] == "rahul@example.com"
     assert "password" not in data
     assert "hashed_password" not in data
+
+
+def test_user_not_found():
+    response = client.get("/users/999999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "User not found"

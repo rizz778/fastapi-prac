@@ -11,7 +11,14 @@ from core.database import(
 )
 from fastapi.middleware.cors import CORSMiddleware
 import time
+
+# fastapi automatically creates three endpoints
+# /docs
+# /redoc
+# OPENApi documents you endpoints and pydantic models
 #intitalise your fastapi app like we do const app=express()
+# use fastapi documentation for reading https://fastapi.tiangolo.com/?utm_source=chatgpt.com
+
 app=FastAPI(
     title="Practice API",
     version="1.0.0"
