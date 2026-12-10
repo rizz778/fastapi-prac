@@ -2,6 +2,8 @@ from fastapi import APIRouter, HTTPException,Depends,Query
 from schemas.user import UserCreate,UserResponse,UserUpdate
 from services import user_service
 from core.database import get_users_collection
+from core.dependencies import require_roles,get_current_user
+from schemas.roles import Role
 
 router=APIRouter(
     prefix="/users",
@@ -9,10 +11,15 @@ router=APIRouter(
 )
 
 
+# protected the endpoint
+
 @router.get("/",response_model=[UserResponse])
 async def get_users(skip:int=Query(default=0,ge=0),
 limit:int=Query(default=20,ge=1,le=100),
-collection=Depends(get_users_collection)):
+collection=Depends(get_users_collection),
+current_user=Depends(
+    require_roles(Role.ADMIN,Role.MANAGER)
+)):
     return user_service.get_all_users(collection,skip,limit)
 
 @router.get("/{user_id}",response_model=UserResponse)
@@ -38,7 +45,8 @@ async def create_user(user:UserCreate,collection=Depends(get_users_collection)):
 async def update_user(
     user_id: str,
     user: UserUpdate,
-    collection=Depends(get_users_collection)
+    collection=Depends(get_users_collection),
+    current_user=Depends(get_current_user)
 ):
     update_data = user.model_dump(
         exclude_unset=True,
@@ -55,9 +63,11 @@ async def update_user(
     return updated_user
 
 
+# admin only endpoint
 @router.delete("/{user_id}", status_code=204)
 async def delete_user(
     user_id: str,
+    current_user=Depends(require_roles(Role.ADMIN)),
     collection=Depends(get_users_collection)
 ):
     deleted = await user_service.delete_user(

@@ -10,7 +10,8 @@ def serialize_user(user):
         "id":str(user["_id"]),
         "name":user["name"],
         "email":user["email"],
-        "age":user["age"]
+        "age":user["age"],
+        "role":user.get("role","user")
     }
 
 # find() returns a cursor so we convert it to a list
@@ -44,7 +45,8 @@ async def create_user(collection,user_data:UserCreate):
         "age": user_data["age"],
         "hashed_password": hash_password(
             user_data["password"]
-        )
+        ),
+        "role":"user"
     }
     try:
         result=await collection.insert_one(safe_data)

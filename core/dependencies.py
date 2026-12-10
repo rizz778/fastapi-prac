@@ -7,7 +7,7 @@ from jwt.exceptions import InvalidTokenError
 from core.config import settings
 from core.database import get_users_collection
 from services import user_service
-
+from schemas.roles import Role
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/auth/login"
@@ -47,3 +47,22 @@ async def get_current_user(
         raise credentials_exception
 
     return user
+
+
+def require_roles(*allowed_roles: Role):
+
+    async def role_checker(
+        current_user=Depends(get_current_user)
+        ):
+
+        if current_user["role"] not in [
+            role.value for role in allowed_roles
+        ]:
+         raise HTTPException(
+            status_code=403,
+            detail="You do not have permission"
+        )
+
+        return current_user
+    return role_checker
+

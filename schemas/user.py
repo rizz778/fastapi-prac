@@ -1,5 +1,5 @@
 from pydantic import BaseModel,EmailStr, Field
-
+from roles import Role
 class UserCreate(BaseModel):
     name:str | None = None
     email:EmailStr
@@ -11,6 +11,7 @@ class UserResponse(BaseModel):
     name: str
     email:EmailStr
     age:int
+    role:Role
 
 class UserUpdate(BaseModel):
 
